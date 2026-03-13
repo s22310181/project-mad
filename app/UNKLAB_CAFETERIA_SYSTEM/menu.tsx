@@ -1,65 +1,29 @@
 import React from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
-
-const weeklyMenu = [
-  {
-    day: "SUNDAY",
-    morning: "Template",
-    afternoon: "Template",
-    evening: "Template"
-  },
-  {
-    day: "MONDAY",
-    morning: "Template",
-    afternoon: "Template",
-    evening: "Template"
-  },
-  {
-    day: "TUESDAY",
-    morning: "Template",
-    afternoon: "Template",
-    evening: "Template"
-  },
-  {
-    day: "WEDNESDAY",
-    morning: "Template",
-    afternoon: "Template",
-    evening: "Template"
-  },
-  {
-    day: "THURSDAY",
-    morning: "Template",
-    afternoon: "Template",
-    evening: "Template"
-  },
-  {
-    day: "FRIDAY",
-    morning: "Template",
-    afternoon: "Template",
-    evening: "Template"
-  },
-  {
-    day: "SATURDAY",
-    morning: "Template",
-    afternoon: "Template",
-    evening: "Template"
-  }
-];
+import { ScrollView, StyleSheet, Text, View } from "react-native";import { useQuery } from "convex/react";
+import { api } from "../../convex/_generated/api";
 
 const Menu = () => {
+  const menus = useQuery(api.menus.getMenus);
+
   // get hari dari device
   const todayIndex = new Date().getDay(); // return dengan 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+
+  if (!menus) {
+    return (
+      <View style={styles.container}>
+        <Text>Loading...</Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Weekly Menu</Text>
       <ScrollView>
-      {weeklyMenu.map((menu, index) => {
-        const isToday = index === todayIndex;
-
+      {menus.map((menu, index) => {
         return (
           <View
-            key={menu.day}
+            key={menu._id}
             style={[
               styles.menuBox,
               index === todayIndex && styles.highlightBox

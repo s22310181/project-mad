@@ -1,6 +1,8 @@
 import { Redirect, Stack, useSegments } from "expo-router";
 import { useContext } from "react";
 import { AuthContext, AuthProvider } from "./src/context/AuthContext";
+import { ConvexProvider } from "convex/react";
+import convex from "../constants/convex";
 
 function RootLayout() {
   const auth = useContext(AuthContext);
@@ -19,8 +21,10 @@ function RootLayout() {
 
 export default function Layout() {
   return (
-    <AuthProvider>
-      <RootLayout />
-    </AuthProvider>
+    <ConvexProvider client={convex}>
+      <AuthProvider>
+        <RootLayout />
+      </AuthProvider>
+    </ConvexProvider>
   );
 }

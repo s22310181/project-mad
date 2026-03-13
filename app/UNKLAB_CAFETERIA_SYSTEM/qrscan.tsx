@@ -2,6 +2,8 @@ import { Camera, CameraView } from "expo-camera";
 import React, { useContext, useEffect, useState } from "react";
 import { Alert, Button, StyleSheet, Text, View } from "react-native";
 import { AuthContext } from "../src/context/AuthContext";
+import { useMutation, useQuery } from "convex/react";
+import { api } from "../../convex/_generated/api";
 
 const QRScan = () => {
   // state menyimpan status izin kamera (boolean T/F atau null)
@@ -10,10 +12,11 @@ const QRScan = () => {
   const [scanned, setScanned] = useState(false);
   // state untuk mengontrol kamera aktif atau tidak, defaultnya false
   const [scanning, setScanning] = useState(false);
-  // menyimpan daftar username yang sudah scan
-  const [scannedUsers, setScannedUsers] = useState<string[]>([]);
   
   const auth = useContext(AuthContext);
+
+  const addScan = useMutation(api.scans.addScan);
+  const userScans = useQuery(api.scans.getScansByUser, auth?.user ? { userId: auth.user._id } : "skip");
 
   const expectedCode = "12345678";
 
@@ -26,7 +29,7 @@ const QRScan = () => {
     getCameraPermissions();
   }, []);
 
-  const handleBarCodeScanned = ({ type, data }: { type: string; data: string }) => {
+  const handleBarCodeScanned = async ({ type, data }: { type: string; data: string }) => {
 
     setScanned(true);
     setScanning(false);
@@ -36,19 +39,26 @@ const QRScan = () => {
       return;
     }
 
-    const username = auth.user.username;
+    // check if user already scanned today
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const todayTimestamp = today.getTime();
 
-    // check if user already scanned
-    if (scannedUsers.includes(username)) {
-      Alert.alert("Error", "Anda sudah melakukan scan sebelumnya.");
+    const hasScannedToday = userScans?.some(scan => scan.timestamp >= todayTimestamp);
+
+    if (hasScannedToday) {
+      Alert.alert("Error", "Anda sudah melakukan scan hari ini.");
       return;
     }
 
     if (data === expectedCode) {
-
-      setScannedUsers([...scannedUsers, username]);
-
-      Alert.alert("Success", `Berhasil! Scan dicatat untuk ${auth.user.name}`);
+      try {
+        await addScan({ userId: auth.user._id, timestamp: Date.now() });
+        Alert.alert("Success", `Berhasil! Scan dicatat untuk ${auth.user.name}`);
+      } catch (error) {
+        console.error("addScan error", error);
+        Alert.alert("Error", "Gagal menyimpan scan.");
+      }
     } 
     
     else {
@@ -112,3 +122,5 @@ const styles = StyleSheet.create({
 });
 
 export default QRScan;
+
+
