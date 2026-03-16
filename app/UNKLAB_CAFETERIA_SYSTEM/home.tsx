@@ -1,25 +1,29 @@
+import { useRouter } from "expo-router";
 import { useContext } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { AuthContext } from "../src/context/AuthContext";
 import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
+import { Id } from "../../convex/_generated/dataModel";
+import { UserContext } from "../_layout";
 
 export default function Home() {
-  const auth = useContext(AuthContext);
+  const userContext = useContext(UserContext);
+  const router = useRouter();
 
-  if (!auth) return null;
+  if (!userContext) return null;
 
-  const name = auth.user?.name ?? "Guest";
+  const name = userContext.user?.name ?? "Guest";
 
   const userScans = useQuery(
     api.scans.getScansByUser,
-    auth.user ? { userId: auth.user._id } : "skip"
+    userContext.user ? { userId: userContext.user._id as Id<"users"> } : "skip"
   );
 
   const scanCount = userScans?.length ?? 0;
 
   const handleLogout = () => {
-    auth.logout();
+    userContext.setUser(null);
+    router.replace("/login");
   };
 
   return (
@@ -53,6 +57,17 @@ const styles = StyleSheet.create({
 
   welcome:{
     fontSize:18,
+    marginBottom:20
+  },
+
+  subTitle:{
+    fontSize:16,
+    fontWeight:"bold",
+    marginBottom:10
+  },
+
+  scanInfo:{
+    fontSize:14,
     marginBottom:20
   },
 

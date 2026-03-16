@@ -1,9 +1,10 @@
 import { Camera, CameraView } from "expo-camera";
 import React, { useContext, useEffect, useState } from "react";
 import { Alert, Button, StyleSheet, Text, View } from "react-native";
-import { AuthContext } from "../src/context/AuthContext";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
+import { Id } from "../../convex/_generated/dataModel";
+import { UserContext } from "../_layout";
 
 const QRScan = () => {
   // state menyimpan status izin kamera (boolean T/F atau null)
@@ -13,10 +14,10 @@ const QRScan = () => {
   // state untuk mengontrol kamera aktif atau tidak, defaultnya false
   const [scanning, setScanning] = useState(false);
   
-  const auth = useContext(AuthContext);
+  const userContext = useContext(UserContext);
 
   const addScan = useMutation(api.scans.addScan);
-  const userScans = useQuery(api.scans.getScansByUser, auth?.user ? { userId: auth.user._id } : "skip");
+  const userScans = useQuery(api.scans.getScansByUser, userContext?.user ? { userId: userContext.user._id as Id<"users"> } : "skip");
 
   const expectedCode = "12345678";
 
@@ -34,7 +35,7 @@ const QRScan = () => {
     setScanned(true);
     setScanning(false);
 
-    if (!auth?.user) {
+    if (!userContext?.user) {
       Alert.alert("Error", "No logged in user.");
       return;
     }
@@ -53,16 +54,14 @@ const QRScan = () => {
 
     if (data === expectedCode) {
       try {
-        await addScan({ userId: auth.user._id, timestamp: Date.now() });
-        Alert.alert("Success", `Berhasil! Scan dicatat untuk ${auth.user.name}`);
+        await addScan({ userId: userContext.user._id as Id<"users">, timestamp: Date.now() });
+        Alert.alert("Success", `Berhasil! Scan dicatat untuk ${userContext.user.name}`);
       } catch (error) {
         console.error("addScan error", error);
         Alert.alert("Error", "Gagal menyimpan scan.");
       }
-    } 
-    
-    else {
-      Alert.alert("Error", "Gagal: Kode tidak valid.");
+    } else {
+      Alert.alert("Error", "QR Code tidak valid.");
     }
   };
 

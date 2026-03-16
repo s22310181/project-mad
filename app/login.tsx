@@ -1,47 +1,53 @@
 import { useRouter } from "expo-router";
 import { useContext, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { AuthContext } from "./src/context/AuthContext";
+import { api } from "../convex/_generated/api";
+import { UserContext } from "./_layout";
+import convex from "../constants/convex";
 
 export default function Login() {
-
-  const auth = useContext(AuthContext);
+  const userContext = useContext(UserContext);
   const router = useRouter();
 
-  const [username,setUsername] = useState("");
-  const [password,setPassword] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
 
-  if (!auth) return null;
+  if (!userContext) return null;
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
+    try {
+      const result = await convex.query(api.auth.login, { username, password });
 
-    const result = auth.login(username,password);
+      if (result === "invalid_credentials") {
+        alert("Username or password is incorrect.");
+        return;
+      }
 
-    if(result === "success"){
-      router.replace("/UNKLAB_CAFETERIA_SYSTEM/home");
+      if (result === "blocked_status") {
+        alert("Your account is not allowed to login.");
+        return;
+      }
+
+      if (result) {
+        userContext.setUser(result);
+        router.replace("/UNKLAB_CAFETERIA_SYSTEM/home");
+      }
+    } catch (error) {
+      console.error("Login error:", error);
+      alert("Login failed. Please try again.");
     }
-
-    else if(result === "blocked_status"){
-      alert("Your account is not allowed to login.");
-    }
-
-    else if(result === "invalid_credentials"){
-      alert("Username or password is incorrect.");
-    }
-
   };
 
   return (
     <View style={styles.container}>
-
       <View style={styles.card}>
-
         <Text style={styles.title}>UNKLAB CAFETERIA SYSTEM</Text>
 
         <TextInput
           placeholder="Unklab Email"
           style={styles.input}
           onChangeText={setUsername}
+          value={username}
         />
 
         <TextInput
@@ -49,14 +55,13 @@ export default function Login() {
           secureTextEntry
           style={styles.input}
           onChangeText={setPassword}
+          value={password}
         />
 
         <Pressable style={styles.button} onPress={handleLogin}>
           <Text style={styles.buttonText}>Login</Text>
         </Pressable>
-
       </View>
-
     </View>
   );
 }

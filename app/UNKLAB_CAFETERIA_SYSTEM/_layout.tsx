@@ -1,8 +1,15 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
-import React from "react";
+import React, { useContext } from "react";
+import { UserContext } from "../_layout";
 
 const TabsLayout = () => {
+  const userContext = useContext(UserContext);
+
+  if (!userContext) return null;
+
+  const userStatus = userContext.user?.status ?? 0; // 0 = outsider, 1 = asrama
+
   return (
     <Tabs
       screenOptions={{
