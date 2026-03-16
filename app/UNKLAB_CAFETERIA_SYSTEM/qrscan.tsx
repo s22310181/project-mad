@@ -109,15 +109,17 @@ const QRScan = () => {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    padding: 24,
-    gap: 12,
-  },
+  flex: 1,
+  padding: 24,
+  paddingTop: 80,
+  gap: 12,
+},
   title: {
-    fontSize: 32,
-    alignSelf: "center",
-    fontWeight: "700",
-  },
+  fontSize: 32,
+  alignSelf: "center",
+  fontWeight: "700",
+  marginTop: 40
+}
 });
 
 export default QRScan;

@@ -43,18 +43,19 @@ const Menu = () => {
 
 // styles
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 24,
-    gap: 10,
-  },
+ container: {
+  flex: 1,
+  padding: 24,
+  paddingTop: 80,
+  gap: 10,
+},
 
   title: {
-    alignSelf: "center",
-    fontSize: 28,
-    fontWeight: "700",
-    marginBottom: 10,
-  },
+  alignSelf: "center",
+  fontSize: 28,
+  fontWeight: "700",
+  marginBottom: 20,
+},
 
   menuBox: {
     borderWidth: 2,

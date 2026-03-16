@@ -72,17 +72,18 @@ const styles = StyleSheet.create({
   },
 
   logoutButton:{
-    position: "absolute",
-    top: 20,
-    right: 20,
-    backgroundColor:"#ff3b30",
-    padding:12,
-    borderRadius:8
+  position:"absolute",
+  top:80,
+  right:20,
+  backgroundColor:"#ff3b30",
+  padding:12,
+  borderRadius:8
   },
 
-  logoutText:{
-    color:"white",
-    fontWeight:"bold"
-  }
+ logoutText:{
+  color:"white",
+  fontWeight:"bold",
+  fontSize:16
+}
 
 });
